@@ -9,8 +9,6 @@
 
 import java.util.Scanner;
 
-import javax.crypto.spec.DESKeySpec;
-
 public class IT2A_Group8_Lab5 {
     static Scanner scanner = new Scanner(System.in);
     static BinarySearchTree bst = new BinarySearchTree();
@@ -30,10 +28,8 @@ public class IT2A_Group8_Lab5 {
             System.out.println("[Q] Quit");
             System.out.print("Enter First Letter of Your Choice: ");
 
-            // Validate input once
             choice = getValidatedInput();
 
-            // If validation failed, go back to menu
             if (choice == '\0') {
                 continue;
             }
@@ -46,7 +42,7 @@ public class IT2A_Group8_Lab5 {
                 insertBSTValues(bst);
                     break;
                 case 'D':
-                deleteBSTtValues(bst);
+                deleteBSTValues(bst);
                     break;
                 case 'T':
                     break;
@@ -152,9 +148,8 @@ public class IT2A_Group8_Lab5 {
                 System.out.println("\nValue " + value + " inserted successfully.");
             }
 
-            // Single call replaces the old 2-step (getYesNo + if)
             if (!promptTryAgain()) {
-                return;  // back to main menu
+                return;
             }
         }
     }
@@ -182,7 +177,8 @@ public class IT2A_Group8_Lab5 {
     // Show BST Window Method
     public static void showBSTWindow(BinarySearchTree bst) {
         if (bst.root == null) {
-            System.out.println("\nError: Tree is empty\n");
+            clearConsole();
+            System.out.println("\nError: The Tree is empty\n");
             pressEnterToContinue();
             return;
         }
@@ -195,7 +191,7 @@ public class IT2A_Group8_Lab5 {
             title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD, 20f));
             title.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 0, 10, 0));
 
-            // auto-scaling panel (see below)
+            // auto-scaling panel
             TreePanel treePanel = new TreePanel(bst.root);
 
             javax.swing.JPanel root = new javax.swing.JPanel(new java.awt.BorderLayout());
@@ -205,7 +201,7 @@ public class IT2A_Group8_Lab5 {
             f.setContentPane(root);
             f.setSize(800, 600);
             f.setLocationRelativeTo(null);
-            f.setResizable(true);          // user can resize; tree will scale
+            f.setResizable(true);
             f.setVisible(true);
         });
 
@@ -218,11 +214,10 @@ public class IT2A_Group8_Lab5 {
     public static class TreePanel extends javax.swing.JPanel {
         private final BinarySearchTree.Node root;
 
-        // Logical sizes (do not depend on window size)
-        private final int baseNodeRadius = 22;   // circle radius
-        private final int baseVGap       = 120;  // vertical distance between levels  (↑ bigger = taller)
-        private final int baseHStep      = 90;   // horizontal distance between in-order columns (↓ smaller = narrower)
-        private final int margin         = 30;   // screen-space margin around drawing
+        private final int baseNodeRadius = 22;   
+        private final int baseVGap       = 120;  
+        private final int baseHStep      = 90;   
+        private final int margin         = 30;  
 
         private java.util.Map<BinarySearchTree.Node, java.awt.Point> logicalPos;
         private int logicalWidth, logicalHeight;
@@ -230,10 +225,9 @@ public class IT2A_Group8_Lab5 {
         public TreePanel(BinarySearchTree.Node root) {
             this.root = root;
             setBackground(java.awt.Color.WHITE);
-            computeLayout();   // compute logical positions once
+            computeLayout();
         }
 
-        // ---- compute logical layout using inorder columns ----
         private int height(BinarySearchTree.Node n) {
             if (n == null) return 0;
             return 1 + Math.max(height(n.left), height(n.right));
@@ -243,11 +237,9 @@ public class IT2A_Group8_Lab5 {
             logicalPos = new java.util.HashMap<>();
             int h = Math.max(1, height(root));
 
-            // Inorder traversal assigns increasing column indices left->right
-            int[] col = new int[]{0};  // mutable counter
+            int[] col = new int[]{0};
             assignInorderPositions(root, 0, col);
 
-            // Find bounding box of logical centers
             int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
             int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
             for (java.awt.Point p : logicalPos.values()) {
@@ -257,7 +249,6 @@ public class IT2A_Group8_Lab5 {
                 maxY = Math.max(maxY, p.y);
             }
 
-            // Shift so content starts near (nodeRadius, nodeRadius)
             int shiftX = -minX + baseNodeRadius;
             int shiftY = -minY + baseNodeRadius;
             for (java.util.Map.Entry<BinarySearchTree.Node, java.awt.Point> e : logicalPos.entrySet()) {
@@ -268,20 +259,18 @@ public class IT2A_Group8_Lab5 {
             logicalHeight = (maxY - minY) + baseNodeRadius * 2;
         }
 
-        // Inorder assigns columns; depth sets the row (y)
         private void assignInorderPositions(BinarySearchTree.Node n, int depth, int[] col) {
             if (n == null) return;
             assignInorderPositions(n.left, depth + 1, col);
 
-            int x = col[0] * baseHStep;   // column -> x
-            int y = depth * baseVGap;     // level  -> y
+            int x = col[0] * baseHStep;   
+            int y = depth * baseVGap;     
             logicalPos.put(n, new java.awt.Point(x, y));
             col[0]++;
 
             assignInorderPositions(n.right, depth + 1, col);
         }
 
-        // ---- paint: scale-to-fit so it resizes nicely with the window ----
         @Override
         protected void paintComponent(java.awt.Graphics g1) {
             super.paintComponent(g1);
@@ -294,7 +283,7 @@ public class IT2A_Group8_Lab5 {
 
             double scaleX = (logicalWidth  == 0) ? 1.0 : (double) availW / logicalWidth;
             double scaleY = (logicalHeight == 0) ? 1.0 : (double) availH / logicalHeight;
-            double scale = Math.min(scaleX, scaleY);   // keep aspect
+            double scale = Math.min(scaleX, scaleY);
 
             double drawW = logicalWidth * scale, drawH = logicalHeight * scale;
             double offX = (W - drawW) / 2.0, offY = (H - drawH) / 2.0;
@@ -354,24 +343,31 @@ public class IT2A_Group8_Lab5 {
     // -------------------------------------------------------------------------------------------------------------------
 
     // Delete BST Values Method
-    public static void deleteBSTtValues(BinarySearchTree bst) {
+    public static void deleteBSTValues(BinarySearchTree bst) {
         while (true) {
             clearConsole();
+
+            if (bst.root == null) {
+                System.out.println("Error: Cannot delete values, the tree is empty.\n");
+                pressEnterToContinue();
+                return;
+            }
 
             int value = getValidInteger("Enter value to delete: ");
 
             if (!bst.contains(value)) {
                 System.out.println("\nError: Value " + value + " was not found in the tree.");
             } else {
-                bst.delete(value);  // uses inorder successor under the hood
+                bst.delete(value);
                 System.out.println("\n" + value + " Successfully Deleted!");
             }
 
             if (!promptTryAgain()) {
-                return;  // back to main menu
+                return;
             }
         }
     }
+
 
 
 }
@@ -379,17 +375,17 @@ public class IT2A_Group8_Lab5 {
 
 class BinarySearchTree {
 
-    // --- Node ---
+    // Node
     public static class Node {
         public int value;
         public Node left, right;
         public Node(int v) { this.value = v; }
     }
 
-    // --- Root of the BST ---
+    // Root of the BST
     public Node root;
 
-    // --- Search: returns true if value exists ---
+    // Search
     public boolean contains(int value) {
         Node curr = root;
         while (curr != null) {
@@ -399,13 +395,12 @@ class BinarySearchTree {
         return false;
     }
 
-    // --- Insert: ignores duplicates (no second insert) ---
+    // Insert
     public void insert(int value) {
         if (root == null) { root = new Node(value); return; }
         Node curr = root;
         while (true) {
             if (value == curr.value) {
-                // already exists: do nothing
                 return;
             } else if (value < curr.value) {
                 if (curr.left == null) { curr.left = new Node(value); return; }
@@ -417,7 +412,7 @@ class BinarySearchTree {
         }
     }
 
-    // --- Delete using Inorder Successor (Method 1) ---
+    // Delete using Inorder Successor (Method 1)
     public void delete(int value) {
         root = deleteRec(root, value);
     }
@@ -430,14 +425,12 @@ class BinarySearchTree {
         } else if (key > node.value) {
             node.right = deleteRec(node.right, key);
         } else {
-            // node to delete found
-            if (node.left == null)  return node.right;   // 0 or 1 child
+            if (node.left == null)  return node.right;
             if (node.right == null) return node.left;
 
-            // 2 children: replace value with inorder successor (min in right subtree)
             Node succ = minValueNode(node.right);
             node.value = succ.value;
-            node.right = deleteRec(node.right, succ.value); // delete successor
+            node.right = deleteRec(node.right, succ.value);
         }
         return node;
     }
@@ -447,8 +440,7 @@ class BinarySearchTree {
         return n;
     }
 
-
-    // --- (Optional) Traversals for your "T" menu ---
+    // Traversal
     public void inOrder()  { inOrderRec(root);  System.out.println(); }
     public void preOrder() { preOrderRec(root); System.out.println(); }
     public void postOrder(){ postOrderRec(root);System.out.println(); }

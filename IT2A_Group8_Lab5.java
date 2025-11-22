@@ -12,6 +12,7 @@ import java.util.Scanner;
 public class IT2A_Group8_Lab5 {
     static Scanner scanner = new Scanner(System.in);
     static BinarySearchTree bst = new BinarySearchTree();
+    static boolean isTreeEmpty;
 
     public static void main(String[] args) {
         char choice;
@@ -36,15 +37,16 @@ public class IT2A_Group8_Lab5 {
 
             switch (choice) {
                 case 'S':
-                showBSTWindow(bst);
+                    showBSTWindow(bst);
                     break;
                 case 'I':
-                insertBSTValues(bst);
+                    insertBSTValues(bst);
                     break;
                 case 'D':
-                deleteBSTValues(bst);
+                    deleteBSTValues(bst);
                     break;
                 case 'T':
+                    traversalMenu(bst);
                     break;
                 case 'Q':
                     System.out.println("Exiting the program. Goodbye!");
@@ -64,7 +66,7 @@ public class IT2A_Group8_Lab5 {
             System.out.println("\nError: Input cannot be empty. Please enter a valid choice.\n");
             pressEnterToContinue();
             clearConsole();
-            return '\0'; 
+            return '\0';
         }
 
         if (input.length() != 1) {
@@ -77,13 +79,13 @@ public class IT2A_Group8_Lab5 {
         char ch = Character.toUpperCase(input.charAt(0));
 
         if (ch == 'S' || ch == 'I' || ch == 'D' || ch == 'T' || ch == 'Q') {
-            return ch; 
+            return ch;
         } else {
             System.out.println("\nError: Invalid choice. Please enter S, I, D, T, or Q only.\n");
             pressEnterToContinue();
             clearConsole();
             return '\0';
-        } 
+        }
     }
 
     // Press Enter to Continue Method
@@ -94,20 +96,20 @@ public class IT2A_Group8_Lab5 {
 
     // Clear Console Method
     public static void clearConsole() {
-    try {
-        if (System.console() == null) {
-            System.out.print('\u000c');
-            return;
-        }
-        if (System.getProperty("os.name").toLowerCase().contains("windows")) {
-            new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-        } else {
-            System.out.print("\033[H\033[2J");
-            System.out.flush();
-        }
+        try {
+            if (System.console() == null) {
+                System.out.print('\u000c');
+                return;
+            }
+            if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+            } else {
+                System.out.print("\033[H\033[2J");
+                System.out.flush();
+            }
 
-    } catch (Exception e) {
-        System.out.println("Unable to clear console.");
+        } catch (Exception e) {
+            System.out.println("Unable to clear console.");
         }
     }
 
@@ -166,13 +168,14 @@ public class IT2A_Group8_Lab5 {
             }
 
             char c = Character.toUpperCase(input.charAt(0));
-            if (c == 'Y') return true;   // retry
-            if (c == 'N') return false;  // return to main menu
+            if (c == 'Y')
+                return true; // retry
+            if (c == 'N')
+                return false; // return to main menu
 
             System.out.println("Please enter Y or N only.\n");
         }
     }
-
 
     // Show BST Window Method
     public static void showBSTWindow(BinarySearchTree bst) {
@@ -209,15 +212,15 @@ public class IT2A_Group8_Lab5 {
         pressEnterToContinue();
     }
 
-
-    // ------------------------------------------------ DRAWING PANEL METHODS ------------------------------------------------
+    // ------------------------------------------------ DRAWING PANEL METHODS
+    // ------------------------------------------------
     public static class TreePanel extends javax.swing.JPanel {
         private final BinarySearchTree.Node root;
 
-        private final int baseNodeRadius = 22;   
-        private final int baseVGap       = 120;  
-        private final int baseHStep      = 90;   
-        private final int margin         = 30;  
+        private final int baseNodeRadius = 22;
+        private final int baseVGap = 120;
+        private final int baseHStep = 90;
+        private final int margin = 30;
 
         private java.util.Map<BinarySearchTree.Node, java.awt.Point> logicalPos;
         private int logicalWidth, logicalHeight;
@@ -229,7 +232,8 @@ public class IT2A_Group8_Lab5 {
         }
 
         private int height(BinarySearchTree.Node n) {
-            if (n == null) return 0;
+            if (n == null)
+                return 0;
             return 1 + Math.max(height(n.left), height(n.right));
         }
 
@@ -237,7 +241,7 @@ public class IT2A_Group8_Lab5 {
             logicalPos = new java.util.HashMap<>();
             int h = Math.max(1, height(root));
 
-            int[] col = new int[]{0};
+            int[] col = new int[] { 0 };
             assignInorderPositions(root, 0, col);
 
             int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
@@ -255,16 +259,17 @@ public class IT2A_Group8_Lab5 {
                 e.getValue().translate(shiftX, shiftY);
             }
 
-            logicalWidth  = (maxX - minX) + baseNodeRadius * 2;
+            logicalWidth = (maxX - minX) + baseNodeRadius * 2;
             logicalHeight = (maxY - minY) + baseNodeRadius * 2;
         }
 
         private void assignInorderPositions(BinarySearchTree.Node n, int depth, int[] col) {
-            if (n == null) return;
+            if (n == null)
+                return;
             assignInorderPositions(n.left, depth + 1, col);
 
-            int x = col[0] * baseHStep;   
-            int y = depth * baseVGap;     
+            int x = col[0] * baseHStep;
+            int y = depth * baseVGap;
             logicalPos.put(n, new java.awt.Point(x, y));
             col[0]++;
 
@@ -281,7 +286,7 @@ public class IT2A_Group8_Lab5 {
             int availW = Math.max(1, W - margin * 2);
             int availH = Math.max(1, H - margin * 2);
 
-            double scaleX = (logicalWidth  == 0) ? 1.0 : (double) availW / logicalWidth;
+            double scaleX = (logicalWidth == 0) ? 1.0 : (double) availW / logicalWidth;
             double scaleY = (logicalHeight == 0) ? 1.0 : (double) availH / logicalHeight;
             double scale = Math.min(scaleX, scaleY);
 
@@ -303,7 +308,8 @@ public class IT2A_Group8_Lab5 {
         }
 
         private void drawEdges(java.awt.Graphics2D g, BinarySearchTree.Node n, java.awt.Color edge) {
-            if (n == null) return;
+            if (n == null)
+                return;
             g.setColor(edge);
             java.awt.Point p = logicalPos.get(n);
             if (n.left != null) {
@@ -319,8 +325,9 @@ public class IT2A_Group8_Lab5 {
         }
 
         private void drawNodes(java.awt.Graphics2D g, BinarySearchTree.Node n,
-                            java.awt.Color edge, java.awt.Color fill) {
-            if (n == null) return;
+                java.awt.Color edge, java.awt.Color fill) {
+            if (n == null)
+                return;
             java.awt.Point p = logicalPos.get(n);
             int r = baseNodeRadius, d = r * 2;
 
@@ -368,10 +375,59 @@ public class IT2A_Group8_Lab5 {
         }
     }
 
+    public static void traversalMenu(BinarySearchTree bst) {
+        if (bst.root == null) {
+            clearConsole();
+            System.out.println("\nError: The Tree is empty\n");
+            pressEnterToContinue();
+            return;
+        }
 
+        int choice;
+        while (true) {
+            clearConsole();
+            System.out.println("--------------------------------------------");
+            System.out.println("           TREE TRAVERSAL MENU              ");
+            System.out.println("--------------------------------------------\n");
+            System.out.println("[1] InOrder");
+            System.out.println("[2] PreOrder");
+            System.out.println("[3] PostOrder");
+            System.out.println("[4] Exit");
+
+            choice = getValidInteger("Enter Your Choice: ");
+
+            switch (choice) {
+                case 1:
+                    clearConsole();
+                    System.out.println("InOrder Traversal:");
+                    bst.inOrder(); 
+                    pressEnterToContinue();
+                    break;
+
+                case 2:
+                    clearConsole();
+                    System.out.println("PreOrder Traversal:");
+                    bst.preOrder(); 
+                    pressEnterToContinue();
+                    break;
+
+                case 3:
+                    clearConsole();
+                    System.out.println("PostOrder Traversal:");
+                    bst.postOrder(); 
+                    pressEnterToContinue();
+                    break;
+
+                case 4:
+                    return; 
+                default:
+                    System.out.println("\nInvalid choice. Please select from 1, 2, 3, or 4 only.\n");
+                    pressEnterToContinue();
+            }
+        }
+    }
 
 }
-
 
 class BinarySearchTree {
 
@@ -379,7 +435,10 @@ class BinarySearchTree {
     public static class Node {
         public int value;
         public Node left, right;
-        public Node(int v) { this.value = v; }
+
+        public Node(int v) {
+            this.value = v;
+        }
     }
 
     // Root of the BST
@@ -389,7 +448,8 @@ class BinarySearchTree {
     public boolean contains(int value) {
         Node curr = root;
         while (curr != null) {
-            if (value == curr.value) return true;
+            if (value == curr.value)
+                return true;
             curr = (value < curr.value) ? curr.left : curr.right;
         }
         return false;
@@ -397,16 +457,25 @@ class BinarySearchTree {
 
     // Insert
     public void insert(int value) {
-        if (root == null) { root = new Node(value); return; }
+        if (root == null) {
+            root = new Node(value);
+            return;
+        }
         Node curr = root;
         while (true) {
             if (value == curr.value) {
                 return;
             } else if (value < curr.value) {
-                if (curr.left == null) { curr.left = new Node(value); return; }
+                if (curr.left == null) {
+                    curr.left = new Node(value);
+                    return;
+                }
                 curr = curr.left;
             } else {
-                if (curr.right == null) { curr.right = new Node(value); return; }
+                if (curr.right == null) {
+                    curr.right = new Node(value);
+                    return;
+                }
                 curr = curr.right;
             }
         }
@@ -418,15 +487,18 @@ class BinarySearchTree {
     }
 
     private Node deleteRec(Node node, int key) {
-        if (node == null) return null;
+        if (node == null)
+            return null;
 
         if (key < node.value) {
             node.left = deleteRec(node.left, key);
         } else if (key > node.value) {
             node.right = deleteRec(node.right, key);
         } else {
-            if (node.left == null)  return node.right;
-            if (node.right == null) return node.left;
+            if (node.left == null)
+                return node.right;
+            if (node.right == null)
+                return node.left;
 
             Node succ = minValueNode(node.right);
             node.value = succ.value;
@@ -436,29 +508,46 @@ class BinarySearchTree {
     }
 
     private Node minValueNode(Node n) {
-        while (n.left != null) n = n.left;
+        while (n.left != null)
+            n = n.left;
         return n;
     }
 
     // Traversal
-    public void inOrder()  { inOrderRec(root);  System.out.println(); }
-    public void preOrder() { preOrderRec(root); System.out.println(); }
-    public void postOrder(){ postOrderRec(root);System.out.println(); }
+    public void inOrder() {
+        inOrderRec(root);
+        System.out.println();
+    }
+
+    public void preOrder() {
+        preOrderRec(root);
+        System.out.println();
+    }
+
+    public void postOrder() {
+        postOrderRec(root);
+        System.out.println();
+    }
 
     private void inOrderRec(Node n) {
-        if (n == null) return;
+        if (n == null)
+            return;
         inOrderRec(n.left);
         System.out.print(n.value + " ");
         inOrderRec(n.right);
-        }
+    }
+
     private void preOrderRec(Node n) {
-        if (n == null) return;
+        if (n == null)
+            return;
         System.out.print(n.value + " ");
         preOrderRec(n.left);
         preOrderRec(n.right);
     }
+
     private void postOrderRec(Node n) {
-        if (n == null) return;
+        if (n == null)
+            return;
         postOrderRec(n.left);
         postOrderRec(n.right);
         System.out.print(n.value + " ");
